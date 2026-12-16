@@ -1,0 +1,12 @@
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#66FFFFFF">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <gradient android:angle="90" android:startColor="#FF111111" android:endColor="#FF242424" />
+            <stroke android:width="1dp" android:color="#FF101010" />
+        </shape>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle"><corners android:radius="16dp" /><solid android:color="#FFFFFFFF" /></shape>
+    </item>
+</ripple>
