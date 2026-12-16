@@ -50,6 +50,8 @@ class AlarmEditActivity : Activity() {
     private lateinit var deleteButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val timeOnly = intent.getStringExtra(EXTRA_MODE) == MODE_TIME
+        if (timeOnly) setTheme(R.style.TimeEditTheme)
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(16, 22, 18)
         window.navigationBarColor = Color.rgb(16, 22, 18)
@@ -66,10 +68,152 @@ class AlarmEditActivity : Activity() {
             minute = now.get(Calendar.MINUTE)
         }
 
-        buildScreen(existing)
-        if (intent.getStringExtra(EXTRA_MODE) == MODE_TIME) {
-            timeButton.post { showTimePicker() }
+        if (timeOnly) {
+            if (existing == null) {
+                Toast.makeText(this, "Pengingat tidak ditemukan", Toast.LENGTH_SHORT).show()
+                finish()
+                return
+            }
+            showNumericTimePanel(existing, savedInstanceState)
+            return
         }
+        buildScreen(existing)
+    }
+
+    private var quickHour: EditText? = null
+    private var quickMinute: EditText? = null
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        quickHour?.let { outState.putString("quick_hour", it.text.toString()) }
+        quickMinute?.let { outState.putString("quick_minute", it.text.toString()) }
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun showNumericTimePanel(item: AlarmItem, state: Bundle?) {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(10), dp(24), dp(8))
+        }
+        panel.addView(TextView(this).apply {
+            text = item.note
+            textSize = 14f
+            setTextColor(Color.LTGRAY)
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setPadding(0, 0, 0, dp(16))
+        })
+        val fields = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        fun timeField(label: String, value: String, inputAction: Int): EditText = EditText(this).apply {
+            id = View.generateViewId()
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            keyListener = android.text.method.DigitsKeyListener.getInstance("0123456789")
+            filters = arrayOf(android.text.InputFilter.LengthFilter(2))
+            setSingleLine(true)
+            imeOptions = inputAction
+            setText(value)
+            setSelectAllOnFocus(true)
+            contentDescription = label
+            gravity = Gravity.CENTER
+            textSize = 36f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(Color.WHITE)
+            background = roundedDrawable(Color.rgb(33, 45, 37), Color.rgb(83, 100, 87), 16)
+            setPadding(dp(6), dp(8), dp(6), dp(8))
+        }
+        val h = timeField("Jam", state?.getString("quick_hour") ?: String.format(java.util.Locale.ROOT, "%02d", item.hour), EditorInfo.IME_ACTION_NEXT)
+        val m = timeField("Menit", state?.getString("quick_minute") ?: String.format(java.util.Locale.ROOT, "%02d", item.minute), EditorInfo.IME_ACTION_DONE)
+        quickHour = h
+        quickMinute = m
+        h.nextFocusForwardId = m.id
+        fun fieldColumn(label: String, field: EditText): LinearLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(76)))
+            addView(TextView(this@AlarmEditActivity).apply {
+                text = label
+                gravity = Gravity.CENTER
+                textSize = 12f
+                setTextColor(Color.LTGRAY)
+                setPadding(0, dp(6), 0, 0)
+            })
+        }
+        fields.addView(fieldColumn("Jam (00–23)", h), LinearLayout.LayoutParams(0, -2, 1f))
+        fields.addView(TextView(this).apply {
+            text = ":"
+            textSize = 34f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+        }, LinearLayout.LayoutParams(dp(24), dp(76)).apply { gravity = Gravity.TOP })
+        fields.addView(fieldColumn("Menit (00–59)", m), LinearLayout.LayoutParams(0, -2, 1f))
+        panel.addView(fields)
+        panel.addView(TextView(this).apply {
+            text = "Format 24 jam"
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(Color.LTGRAY)
+            setPadding(0, dp(12), 0, 0)
+        })
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Ubah jam")
+            .setView(panel)
+            .setNegativeButton("Batal") { _, _ -> finish() }
+            .setPositiveButton("Simpan", null)
+            .create()
+        dialog.setOnDismissListener { if (!isFinishing) finish() }
+        dialog.setOnShowListener {
+            fun save() {
+                val hourValue = h.text.toString().toIntOrNull()
+                val minuteValue = m.text.toString().toIntOrNull()
+                if (hourValue == null || hourValue !in 0..23) {
+                    h.error = "Jam harus 00–23"
+                    h.requestFocus()
+                    h.selectAll()
+                    return
+                }
+                if (minuteValue == null || minuteValue !in 0..59) {
+                    m.error = "Menit harus 00–59"
+                    m.requestFocus()
+                    m.selectAll()
+                    return
+                }
+                val current = TaskStore.find(this, item.id)
+                if (current == null) {
+                    Toast.makeText(this, "Pengingat tidak ditemukan", Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+                    return
+                }
+                val updated = current.copy(hour = hourValue, minute = minuteValue)
+                TaskStore.upsert(this, updated)
+                AlarmScheduler.schedule(this, updated)
+                TaskBellWidgetProvider.updateAll(this)
+                Toast.makeText(this, "Jam disimpan", Toast.LENGTH_SHORT).show()
+                dialog.dismiss()
+            }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { save() }
+            h.setOnEditorActionListener { _, action, _ ->
+                if (action == EditorInfo.IME_ACTION_NEXT) {
+                    m.requestFocus()
+                    m.selectAll()
+                    true
+                } else false
+            }
+            m.setOnEditorActionListener { _, action, _ ->
+                if (action == EditorInfo.IME_ACTION_DONE) { save(); true } else false
+            }
+            dialog.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+            dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE or android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            h.requestFocus()
+            h.selectAll()
+            h.post {
+                if (dialog.isShowing) {
+                    (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+                        .showSoftInput(h, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun buildScreen(existing: AlarmItem?) {
