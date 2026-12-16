@@ -2,10 +2,11 @@ name: Build Eling APK
 
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     branches: [main]
+  push:
+    branches: [main, eling-v2]
     paths:
-      - 'Pengingatku-source-final.zip'
       - 'assets/eling_launcher.webp'
       - 'app/**'
       - 'build.gradle'
@@ -23,11 +24,8 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Extract uploaded project archive when present
+      - name: Verify project structure
         run: |
-          if [ -f Pengingatku-source-final.zip ]; then
-            unzip -oq Pengingatku-source-final.zip -d .
-          fi
           test -f app/build.gradle
           test -f settings.gradle
 
@@ -63,14 +61,6 @@ jobs:
           grep -q 'android:icon="@mipmap/ic_launcher"' app/src/main/AndroidManifest.xml
           test -s "$RES/mipmap-nodpi/ic_launcher.webp"
 
-      - name: Make widget layout compatible with RemoteViews
-        run: |
-          sed -i 's/<View$/<TextView/' app/src/main/res/layout/widget_taskbell.xml
-          if grep -Eq '<View([[:space:]>])' app/src/main/res/layout/widget_taskbell.xml; then
-            echo "Unsupported View element remains in widget layout"
-            exit 1
-          fi
-
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -90,8 +80,17 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Unit tests and debug APK
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
+
+      - name: Upload unit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Eling-test-results
+          path: app/build/test-results/testDebugUnitTest/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
