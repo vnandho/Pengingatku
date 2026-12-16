@@ -16,6 +16,7 @@
 
         <activity
             android:name=".AlarmEditActivity"
+            android:enableOnBackInvokedCallback="false"
             android:exported="false"
             android:screenOrientation="portrait" />
 

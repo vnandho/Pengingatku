@@ -3,7 +3,6 @@ package com.pengingatku.widget
 import android.app.Activity
 import android.app.AlarmManager
 import android.app.AlertDialog
-import android.app.TimePickerDialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -11,6 +10,8 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.provider.Settings
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -76,7 +77,7 @@ class AlarmEditActivity : Activity() {
                 finish()
                 return
             }
-            showNumericTimePanel(existing, savedInstanceState)
+            showNumericTimePanel(existing, savedInstanceState, direct = true)
             return
         }
         buildScreen(existing)
@@ -91,12 +92,12 @@ class AlarmEditActivity : Activity() {
         super.onSaveInstanceState(outState)
     }
 
-    private fun showNumericTimePanel(item: AlarmItem, state: Bundle?) {
+    private fun showNumericTimePanel(item: AlarmItem?, state: Bundle?, direct: Boolean) {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(10), dp(24), dp(8))
         }
-        panel.addView(TextView(this).apply {
+        if (direct && item != null) panel.addView(TextView(this).apply {
             text = item.note
             textSize = 14f
             setTextColor(Color.LTGRAY)
@@ -112,6 +113,7 @@ class AlarmEditActivity : Activity() {
             id = View.generateViewId()
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             keyListener = android.text.method.DigitsKeyListener.getInstance("0123456789")
+            setRawInputType(android.text.InputType.TYPE_CLASS_NUMBER)
             filters = arrayOf(android.text.InputFilter.LengthFilter(2))
             setSingleLine(true)
             imeOptions = inputAction
@@ -125,11 +127,31 @@ class AlarmEditActivity : Activity() {
             background = roundedDrawable(Color.rgb(33, 45, 37), Color.rgb(83, 100, 87), 16)
             setPadding(dp(6), dp(8), dp(6), dp(8))
         }
-        val h = timeField("Jam", state?.getString("quick_hour") ?: String.format(java.util.Locale.ROOT, "%02d", item.hour), EditorInfo.IME_ACTION_NEXT)
-        val m = timeField("Menit", state?.getString("quick_minute") ?: String.format(java.util.Locale.ROOT, "%02d", item.minute), EditorInfo.IME_ACTION_DONE)
+        val h = timeField("Jam", state?.getString("quick_hour") ?: String.format(java.util.Locale.ROOT, "%02d", hour), EditorInfo.IME_ACTION_NEXT)
+        val m = timeField("Menit", state?.getString("quick_minute") ?: String.format(java.util.Locale.ROOT, "%02d", minute), EditorInfo.IME_ACTION_DONE)
         quickHour = h
         quickMinute = m
         h.nextFocusForwardId = m.id
+        h.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                h.error = null
+                if (h.hasFocus() && s?.length == 2) {
+                    val value = s.toString().toIntOrNull()
+                    if (value == null || value !in 0..23) {
+                        h.error = "Jam harus 00–23"
+                    } else {
+                        h.post {
+                            if (h.hasFocus() && h.text.length == 2 && (h.text.toString().toIntOrNull() ?: -1) in 0..23) {
+                                m.requestFocus()
+                                m.selectAll()
+                            }
+                        }
+                    }
+                }
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
         fun fieldColumn(label: String, field: EditText): LinearLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(76)))
@@ -157,13 +179,18 @@ class AlarmEditActivity : Activity() {
             setTextColor(Color.LTGRAY)
             setPadding(0, dp(12), 0, 0)
         })
+        var accepted = false
         val dialog = AlertDialog.Builder(this)
             .setTitle("Ubah jam")
             .setView(panel)
-            .setNegativeButton("Batal") { _, _ -> finish() }
+            .setNegativeButton("Batal", null)
             .setPositiveButton("Simpan", null)
             .create()
-        dialog.setOnDismissListener { if (!isFinishing) finish() }
+        dialog.setOnDismissListener {
+            if (!isFinishing && !isChangingConfigurations && (direct || (fromWidget && !accepted))) closeEditor()
+            quickHour = null
+            quickMinute = null
+        }
         dialog.setOnShowListener {
             fun save() {
                 val hourValue = h.text.toString().toIntOrNull()
@@ -180,7 +207,15 @@ class AlarmEditActivity : Activity() {
                     m.selectAll()
                     return
                 }
-                val current = TaskStore.find(this, item.id)
+                if (!direct) {
+                    hour = hourValue
+                    minute = minuteValue
+                    timeButton.text = formatTime()
+                    accepted = true
+                    dialog.dismiss()
+                    return
+                }
+                val current = item?.let { TaskStore.find(this, it.id) }
                 if (current == null) {
                     Toast.makeText(this, "Pengingat tidak ditemukan", Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
@@ -191,14 +226,21 @@ class AlarmEditActivity : Activity() {
                 AlarmScheduler.schedule(this, updated)
                 TaskBellWidgetProvider.updateAll(this)
                 Toast.makeText(this, "Jam disimpan", Toast.LENGTH_SHORT).show()
-                if (fromWidget) returnToHome()
+                accepted = true
+                closeEditor()
                 dialog.dismiss()
             }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { save() }
             h.setOnEditorActionListener { _, action, _ ->
                 if (action == EditorInfo.IME_ACTION_NEXT) {
-                    m.requestFocus()
-                    m.selectAll()
+                    val value = h.text.toString().toIntOrNull()
+                    if (value == null || value !in 0..23) {
+                        h.error = "Jam harus 00–23"
+                        h.selectAll()
+                    } else {
+                        m.requestFocus()
+                        m.selectAll()
+                    }
                     true
                 } else false
             }
@@ -246,7 +288,7 @@ class AlarmEditActivity : Activity() {
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             background = roundedDrawable(Color.rgb(33, 45, 37), Color.rgb(83, 83, 83), 22)
-            setOnClickListener { tapFeedback(this) { showTimePicker() } }
+            setOnClickListener { tapFeedback(this) { showNumericTimePanel(null, null, direct = false) } }
         }
         content.addView(timeButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(78)).apply { bottomMargin = dp(20) })
 
@@ -296,6 +338,16 @@ class AlarmEditActivity : Activity() {
             setOnClickListener { tapFeedback(this) { saveItem() } }
         }
         content.addView(saveButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54)).apply { bottomMargin = dp(10) })
+
+        val cancelButton = Button(this).apply {
+            text = "Batal"
+            isAllCaps = false
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            background = roundedDrawable(Color.rgb(28, 37, 31), Color.rgb(66, 66, 66), 18)
+            setOnClickListener { closeEditor() }
+        }
+        content.addView(cancelButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { bottomMargin = dp(10) })
 
         deleteButton = Button(this).apply {
             text = "Hapus catatan"
@@ -364,6 +416,16 @@ class AlarmEditActivity : Activity() {
         finish()
     }
 
+    private fun closeEditor() {
+        if (isFinishing) return
+        if (fromWidget) returnToHome() else finish()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        closeEditor()
+    }
+
     private fun returnToHome() {
         // Hide the active system IME before returning to the launcher.
         val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
@@ -390,20 +452,12 @@ class AlarmEditActivity : Activity() {
                 AlarmScheduler.cancel(this, itemId)
                 AlarmRingService.stopIfMatches(this, itemId)
                 TaskBellWidgetProvider.updateAll(this)
-                finish()
+                closeEditor()
             }
             .show()
     }
 
-    private fun showTimePicker() {
-        TimePickerDialog(this, { _, selectedHour, selectedMinute ->
-            hour = selectedHour
-            minute = selectedMinute
-            timeButton.text = formatTime()
-        }, hour, minute, true).show()
-    }
-
-    private fun formatTime(): String = String.format("%02d:%02d", hour, minute)
+    private fun formatTime(): String = String.format(java.util.Locale.ROOT, "%02d:%02d", hour, minute)
 
     private fun fieldLabel(textValue: String): TextView = TextView(this).apply {
         text = textValue
