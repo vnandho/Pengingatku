@@ -11,9 +11,15 @@ data class AlarmItem(
     val minute: Int,
     val note: String,
     val detail: String,
-    val enabled: Boolean
+    val enabled: Boolean,
+    val repeatMode: String = "daily"
 ) {
-    fun timeLabel(): String = String.format("%02d:%02d", hour, minute)
+    fun timeLabel(): String = String.format(java.util.Locale.ROOT, "%02d:%02d", hour, minute)
+    fun repeatLabel(): String = when (repeatMode) {
+        "weekdays" -> "Senin–Jumat"
+        "weekends" -> "Sabtu–Minggu"
+        else -> "Setiap hari"
+    }
 }
 
 object TaskStore {
@@ -34,7 +40,8 @@ object TaskStore {
                     minute = obj.optInt("minute", 0).coerceIn(0, 59),
                     note = obj.optString("note", "Catatan"),
                     detail = obj.optString("detail", ""),
-                    enabled = obj.optBoolean("enabled", false)
+                    enabled = obj.optBoolean("enabled", false),
+                    repeatMode = obj.optString("repeatMode", "daily").takeIf { it in listOf("daily", "weekdays", "weekends") } ?: "daily"
                 )
             }
         } catch (_: Exception) {
@@ -53,6 +60,7 @@ object TaskStore {
                 put("note", item.note)
                 put("detail", item.detail)
                 put("enabled", item.enabled)
+                put("repeatMode", item.repeatMode)
             })
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

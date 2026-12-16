@@ -1,32 +1,23 @@
-# Eling
+# Eling 2.0
 
-Aplikasi Android native offline untuk alarm dan catatan melalui widget home screen. Target pengujian: Redmi Note 9 Pro, Android 12.
+Native Android reminder and home-screen widget, offline. Application ID and local storage format are retained from v1; existing reminders default to daily repetition.
 
-## Fitur
-- Widget gelap glossy dengan waktu, catatan, tombol bell ON/OFF, dan panel tambah.
-- Ketuk waktu untuk mengubah jam; ketuk catatan untuk mengubah catatan/detail.
-- Alarm harian berulang saat aktif, dengan nada alarm perangkat dan aksi berhenti dari notifikasi.
-- Data disimpan lokal di perangkat; aplikasi tidak meminta izin internet.
-- Jumlah baris widget mengikuti tinggi aktual yang dilaporkan launcher, hingga 10 slot.
-- Di layar aplikasi, geser baris catatan ke kiri/kanan untuk menghapus dengan animasi dan haptic feedback.
-- Widget dapat diubah ukuran melalui handle resize bawaan launcher MIUI/Android.
+## V2
+- Dark green dashboard with upcoming alarm, counts, search, active/inactive filters, add shortcut, swipe and undo.
+- Repeat schedules: every day, weekdays, weekends.
+- Adaptive compact RemoteViews widget, sorted by active state and next occurrence; tap header to open the app, time/note to edit, bell to toggle.
+- No polling; alarms re-scheduled on boot, time-zone/time changes, app update, or exact-alarm permission change. Ringing stops after ten minutes.
+- MIUI help and permission shortcuts; lockscreen notification visibility is private.
 
-## Memasang widget
-1. Instal APK dan buka Eling satu kali.
-2. Tambahkan catatan dan aktifkan bell yang diperlukan.
-3. Izinkan notifikasi (jika diminta) dan akses khusus **Alarms & reminders** agar alarm tepat waktu.
-4. Di Home Screen, tekan lama area kosong → Widget → Eling → seret ke layar.
-5. Tahan widget untuk memunculkan handle resize launcher.
+## Build
+Source is now versioned directly. GitHub Actions builds the debug APK and uploads it as an artifact. Java 17, Gradle 8.9, SDK 35. No internet permission in the app.
 
-## Build APK dari GitHub Actions
-1. Pastikan seluruh isi source project berada di root repository (folder `app/`, `build.gradle`, dan `settings.gradle`).
-2. Buka tab **Actions**.
-3. Jalankan workflow **Build Eling APK**.
-4. Setelah status sukses, buka run tersebut dan unduh artifact **Eling-debug-apk**.
-5. Ekstrak ZIP artifact dan instal `app-debug.apk`.
+## Device verification checklist
+- Install/upgrade with matching signing certificate; verify old notes and alarms remain.
+- Redmi Note 9 Pro Android 12: widget resize, tap time/note/bell, overflow count, home/lock screen alarm, notification stop.
+- Verify daily/weekday/weekend, reboot, timezone change, permission denied/granted, swipe undo, dark theme, Android 15 system insets.
+- MIUI background policies and launcher widget sizing require testing on actual hardware. Force-stop can suppress alarms; no guarantee of exact delivery without permissions.
+- RemoteViews supports taps, not arbitrary gesture animations. Swipe is available inside the app only.
 
-## Batasan Android widget
-Widget memakai Android `RemoteViews`: interaksi langsung mendukung tap/PendingIntent, bukan gesture touch bebas. Karena itu swipe-to-delete tersedia di daftar pada layar aplikasi, bukan langsung pada widget. Resize dan getaran ketika mulai resize dikendalikan launcher MIUI/Android.
-
-## Kompatibilitas
-Redmi Note 9 Pro memiliki layar 1080 × 2400 (rasio portrait 9:20). Jumlah baris tidak dikunci berdasarkan rasio layar; aplikasi mengikuti ukuran aktual widget yang dialokasikan launcher.
+## Notes
+Debug APKs signed by different keys cannot update an existing install; back up important notes before uninstalling. V2 has not yet been verified on a physical device.

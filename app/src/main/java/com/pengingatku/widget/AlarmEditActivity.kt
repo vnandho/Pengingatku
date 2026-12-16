@@ -18,6 +18,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.inputmethod.EditorInfo
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -44,12 +46,13 @@ class AlarmEditActivity : Activity() {
     private lateinit var detailInput: EditText
     private lateinit var timeButton: TextView
     private lateinit var activeSwitch: Switch
+    private lateinit var repeatInput: Spinner
     private lateinit var deleteButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(11, 11, 12)
-        window.navigationBarColor = Color.rgb(11, 11, 12)
+        window.statusBarColor = Color.rgb(16, 22, 18)
+        window.navigationBarColor = Color.rgb(16, 22, 18)
 
         itemId = intent.getLongExtra(EXTRA_ITEM_ID, 0L)
         val existing = if (itemId != 0L) TaskStore.find(this, itemId) else null
@@ -70,7 +73,7 @@ class AlarmEditActivity : Activity() {
     }
 
     private fun buildScreen(existing: AlarmItem?) {
-        val scroll = ScrollView(this).apply { setBackgroundColor(Color.rgb(11, 11, 12)); isFillViewport = true }
+        val scroll = ScrollView(this).apply { setBackgroundColor(Color.rgb(16, 22, 18)); isFillViewport = true }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(25), dp(20), dp(28))
@@ -95,7 +98,7 @@ class AlarmEditActivity : Activity() {
             textSize = 30f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            background = roundedDrawable(Color.rgb(32, 32, 32), Color.rgb(83, 83, 83), 22)
+            background = roundedDrawable(Color.rgb(33, 45, 37), Color.rgb(83, 83, 83), 22)
             setOnClickListener { tapFeedback(this) { showTimePicker() } }
         }
         content.addView(timeButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(78)).apply { bottomMargin = dp(20) })
@@ -110,15 +113,28 @@ class AlarmEditActivity : Activity() {
         detailInput.maxLines = 2
         content.addView(detailInput, fieldParams())
 
+        content.addView(fieldLabel("ULANGI ALARM"))
+        repeatInput = Spinner(this).apply {
+            adapter = ArrayAdapter(this@AlarmEditActivity, android.R.layout.simple_spinner_item,
+                listOf("Setiap hari", "Senin–Jumat", "Sabtu–Minggu")).also {
+                it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+            setSelection(listOf("daily", "weekdays", "weekends").indexOf(existing?.repeatMode ?: "daily").coerceAtLeast(0))
+            contentDescription = "Jadwal pengulangan alarm"
+            background = roundedDrawable(Color.rgb(30, 39, 34), Color.rgb(60, 76, 66), 18)
+            setPadding(dp(12), 0, dp(12), 0)
+        }
+        content.addView(repeatInput, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)).apply { bottomMargin = dp(16) })
+
         val alarmCard = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(15), dp(10), dp(12), dp(10))
-            background = roundedDrawable(Color.rgb(27, 27, 28), Color.rgb(61, 61, 61), 20)
+            background = roundedDrawable(Color.rgb(28, 37, 31), Color.rgb(61, 61, 61), 20)
         }
         val alarmText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         alarmText.addView(TextView(this).apply { text = "Aktifkan alarm"; textSize = 15f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD })
-        alarmText.addView(TextView(this).apply { text = "Berulang setiap hari saat aktif"; textSize = 11f; setTextColor(Color.GRAY); setPadding(0, dp(3), 0, 0) })
+        alarmText.addView(TextView(this).apply { text = "Berbunyi sesuai jadwal saat aktif"; textSize = 11f; setTextColor(Color.GRAY); setPadding(0, dp(3), 0, 0) })
         alarmCard.addView(alarmText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         activeSwitch = Switch(this).apply { isChecked = existing?.enabled ?: false }
         alarmCard.addView(activeSwitch)
@@ -129,7 +145,7 @@ class AlarmEditActivity : Activity() {
             isAllCaps = false
             textSize = 15f
             setTextColor(Color.BLACK)
-            background = roundedDrawable(Color.rgb(205, 255, 126), Color.rgb(205, 255, 126), 20)
+            background = roundedDrawable(Color.rgb(181, 238, 162), Color.rgb(181, 238, 162), 20)
             setOnClickListener { tapFeedback(this) { saveItem() } }
         }
         content.addView(saveButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54)).apply { bottomMargin = dp(10) })
@@ -152,6 +168,11 @@ class AlarmEditActivity : Activity() {
             setPadding(0, dp(20), 0, 0)
         })
         setContentView(scroll)
+        if (Build.VERSION.SDK_INT >= 35) scroll.setOnApplyWindowInsetsListener { v, insets ->
+            val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
     }
 
     private fun saveItem() {
@@ -168,10 +189,12 @@ class AlarmEditActivity : Activity() {
             minute = minute,
             note = note,
             detail = detailInput.text?.toString()?.trim().orEmpty(),
-            enabled = activeSwitch.isChecked
+            enabled = activeSwitch.isChecked,
+            repeatMode = listOf("daily", "weekdays", "weekends")[repeatInput.selectedItemPosition.coerceIn(0, 2)]
         )
         TaskStore.upsert(this, item)
         AlarmScheduler.schedule(this, item)
+        if (!item.enabled) AlarmRingService.stopIfMatches(this, item.id)
         TaskBellWidgetProvider.updateAll(this)
         Toast.makeText(this, "Catatan disimpan", Toast.LENGTH_SHORT).show()
 
@@ -195,6 +218,7 @@ class AlarmEditActivity : Activity() {
             .setPositiveButton("Hapus") { _, _ ->
                 TaskStore.remove(this, itemId)
                 AlarmScheduler.cancel(this, itemId)
+                AlarmRingService.stopIfMatches(this, itemId)
                 TaskBellWidgetProvider.updateAll(this)
                 finish()
             }
@@ -227,7 +251,7 @@ class AlarmEditActivity : Activity() {
         setTextColor(Color.WHITE)
         setHintTextColor(Color.rgb(115, 115, 115))
         setPadding(dp(15), dp(12), dp(15), dp(12))
-        background = roundedDrawable(Color.rgb(27, 27, 28), Color.rgb(66, 66, 66), 18)
+        background = roundedDrawable(Color.rgb(28, 37, 31), Color.rgb(66, 66, 66), 18)
         imeOptions = EditorInfo.IME_ACTION_NEXT
         setSingleLine(false)
     }

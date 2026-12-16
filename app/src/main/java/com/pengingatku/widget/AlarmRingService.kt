@@ -32,6 +32,8 @@ class AlarmRingService : Service() {
         }
     }
 
+    private val timeoutHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val stopAfterTimeout = Runnable { stopSelf() }
     private var ringtone: Ringtone? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
@@ -59,6 +61,8 @@ class AlarmRingService : Service() {
         createChannel()
         startForeground(NOTIFICATION_ID, buildNotification(item))
         startRingtone()
+        timeoutHandler.removeCallbacks(stopAfterTimeout)
+        timeoutHandler.postDelayed(stopAfterTimeout, 10 * 60 * 1000L)
         return START_NOT_STICKY
     }
 
@@ -68,14 +72,14 @@ class AlarmRingService : Service() {
             if (manager.getNotificationChannel(CHANNEL_ID) == null) {
                 val channel = NotificationChannel(
                     CHANNEL_ID,
-                    "Pengingatku · Alarm berbunyi",
+                    "Eling · Alarm berbunyi",
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
                     description = "Alarm aktif sampai dihentikan oleh pengguna"
                     setSound(null, null)
                     enableVibration(true)
                     vibrationPattern = longArrayOf(0, 500, 300, 500, 300, 800)
-                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                    lockscreenVisibility = Notification.VISIBILITY_PRIVATE
                 }
                 manager.createNotificationChannel(channel)
             }
@@ -109,14 +113,14 @@ class AlarmRingService : Service() {
         }
         return builder
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(item.note.ifBlank { "Pengingatku" })
+            .setContentTitle(item.note.ifBlank { "Eling" })
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setContentIntent(openPending)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_ALARM)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
             .addAction(android.R.drawable.ic_media_pause, "Matikan alarm", stopPending)
             .build()
     }
@@ -159,7 +163,9 @@ class AlarmRingService : Service() {
     }
 
     override fun onDestroy() {
+        timeoutHandler.removeCallbacks(stopAfterTimeout)
         stopRinging()
+        stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
 }

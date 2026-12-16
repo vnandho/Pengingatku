@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="60dp" android:orientation="horizontal"
+    android:gravity="center_vertical" android:layout_marginBottom="4dp" android:background="@drawable/widget_v2_row"
+    android:paddingStart="8dp" android:paddingEnd="4dp">
+    <TextView android:id="@+id/row_time" android:layout_width="56dp" android:layout_height="match_parent"
+        android:gravity="center_vertical" android:textSize="17sp" android:textStyle="bold" android:textColor="#B5EEA2" />
+    <LinearLayout android:id="@+id/row_note_area" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical">
+        <TextView android:id="@+id/row_note" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/row_detail" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="10sp" android:textColor="#AAC0AE" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <ImageView android:id="@+id/row_bell" android:layout_width="48dp" android:layout_height="48dp"
+        android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/ic_bell_off"
+        android:contentDescription="Aktifkan atau matikan alarm" />
+</LinearLayout>

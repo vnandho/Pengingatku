@@ -34,15 +34,7 @@ object AlarmScheduler {
         cancel(context, item.id)
         if (!item.enabled) return
 
-        val now = Calendar.getInstance()
-        val next = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, item.hour)
-            set(Calendar.MINUTE, item.minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            if (timeInMillis <= now.timeInMillis) add(Calendar.DAY_OF_YEAR, 1)
-        }
-        val triggerAt = next.timeInMillis
+        val triggerAt = nextTriggerAt(item)
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val operation = firePendingIntent(context, item.id)
 
@@ -63,6 +55,25 @@ object AlarmScheduler {
         } catch (_: SecurityException) {
             manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
         }
+    }
+
+    fun nextTriggerAt(item: AlarmItem, now: Calendar = Calendar.getInstance()): Long {
+        val next = (now.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, item.hour)
+            set(Calendar.MINUTE, item.minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        if (next.timeInMillis <= now.timeInMillis) next.add(Calendar.DAY_OF_YEAR, 1)
+        fun allowed(day: Int): Boolean = when (item.repeatMode) {
+            "weekdays" -> day != Calendar.SATURDAY && day != Calendar.SUNDAY
+            "weekends" -> day == Calendar.SATURDAY || day == Calendar.SUNDAY
+            else -> true
+        }
+        while (!allowed(next.get(Calendar.DAY_OF_WEEK))) {
+            next.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        return next.timeInMillis
     }
 
     fun syncAll(context: Context) {
