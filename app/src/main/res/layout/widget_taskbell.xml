@@ -1,14 +1,906 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="10dp" android:background="@drawable/widget_v2_bg">
-    <TextView android:id="@+id/widget_header" android:layout_width="match_parent" android:layout_height="36dp"
-        android:gravity="center_vertical" android:text="Eling" android:textColor="#B5EEA2"
-        android:textSize="15sp" android:textStyle="bold" android:maxLines="1" />
-    <LinearLayout android:id="@+id/widget_rows" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" />
-    <TextView android:id="@+id/empty_state" android:layout_width="match_parent" android:layout_height="48dp"
-        android:gravity="center_vertical" android:text="Belum ada pengingat" android:textColor="#AAC0AE" android:textSize="12sp" />
-    <TextView android:id="@+id/add_button" android:layout_width="match_parent" android:layout_height="42dp"
-        android:layout_marginTop="4dp" android:background="@drawable/widget_v2_add" android:gravity="center"
-        android:text="+ Tambah" android:textColor="#101612" android:textStyle="bold" android:textSize="14sp" />
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:paddingStart="2dp"
+    android:paddingEnd="2dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp"
+    android:background="@android:color/transparent">
+
+    <TextView
+        android:id="@+id/empty_state"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:gravity="center"
+        android:text="Belum ada catatan  ·  Tekan + untuk mulai"
+        android:textColor="#FFBDBDBD"
+        android:textSize="12sp" />
+    <LinearLayout
+        android:id="@+id/row_1"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginBottom="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="5dp"
+        android:background="@drawable/widget_row_ripple">
+
+        <FrameLayout
+            android:id="@+id/tap_time_1"
+            android:layout_width="86dp"
+            android:layout_height="50dp"
+            android:background="@drawable/time_chip_ripple">
+            <TextView
+                android:id="@+id/time_1"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="08:00"
+                android:textColor="#FFF7F7F7"
+                android:textSize="20sp"
+                android:fontFamily="sans" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="1dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
+            android:background="#FF686868" />
+
+        <LinearLayout
+            android:id="@+id/tap_note_1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/note_area_ripple"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="5dp">
+            <TextView
+                android:id="@+id/note_1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Catatan"
+                android:textColor="#FFE8E8E8"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Detail tambahan"
+                android:textColor="#FFAAAAAA"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/tap_bell_1"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/bell_button_ripple">
+            <ImageView
+                android:id="@+id/bell_1"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Aktif/nonaktif alarm"
+                android:src="@drawable/ic_bell_off" />
+            <TextView
+                android:id="@+id/active_bar_1"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/green_dot"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/row_2"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginBottom="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="5dp"
+        android:background="@drawable/widget_row_ripple">
+
+        <FrameLayout
+            android:id="@+id/tap_time_2"
+            android:layout_width="86dp"
+            android:layout_height="50dp"
+            android:background="@drawable/time_chip_ripple">
+            <TextView
+                android:id="@+id/time_2"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="08:00"
+                android:textColor="#FFF7F7F7"
+                android:textSize="20sp"
+                android:fontFamily="sans" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="1dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
+            android:background="#FF686868" />
+
+        <LinearLayout
+            android:id="@+id/tap_note_2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/note_area_ripple"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="5dp">
+            <TextView
+                android:id="@+id/note_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Catatan"
+                android:textColor="#FFE8E8E8"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Detail tambahan"
+                android:textColor="#FFAAAAAA"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/tap_bell_2"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/bell_button_ripple">
+            <ImageView
+                android:id="@+id/bell_2"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Aktif/nonaktif alarm"
+                android:src="@drawable/ic_bell_off" />
+            <TextView
+                android:id="@+id/active_bar_2"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/green_dot"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/row_3"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginBottom="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="5dp"
+        android:background="@drawable/widget_row_ripple">
+
+        <FrameLayout
+            android:id="@+id/tap_time_3"
+            android:layout_width="86dp"
+            android:layout_height="50dp"
+            android:background="@drawable/time_chip_ripple">
+            <TextView
+                android:id="@+id/time_3"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="08:00"
+                android:textColor="#FFF7F7F7"
+                android:textSize="20sp"
+                android:fontFamily="sans" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="1dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
+            android:background="#FF686868" />
+
+        <LinearLayout
+            android:id="@+id/tap_note_3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/note_area_ripple"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="5dp">
+            <TextView
+                android:id="@+id/note_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Catatan"
+                android:textColor="#FFE8E8E8"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Detail tambahan"
+                android:textColor="#FFAAAAAA"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/tap_bell_3"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/bell_button_ripple">
+            <ImageView
+                android:id="@+id/bell_3"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Aktif/nonaktif alarm"
+                android:src="@drawable/ic_bell_off" />
+            <TextView
+                android:id="@+id/active_bar_3"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/green_dot"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/row_4"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginBottom="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="5dp"
+        android:background="@drawable/widget_row_ripple">
+
+        <FrameLayout
+            android:id="@+id/tap_time_4"
+            android:layout_width="86dp"
+            android:layout_height="50dp"
+            android:background="@drawable/time_chip_ripple">
+            <TextView
+                android:id="@+id/time_4"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="08:00"
+                android:textColor="#FFF7F7F7"
+                android:textSize="20sp"
+                android:fontFamily="sans" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="1dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
+            android:background="#FF686868" />
+
+        <LinearLayout
+            android:id="@+id/tap_note_4"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/note_area_ripple"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="5dp">
+            <TextView
+                android:id="@+id/note_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Catatan"
+                android:textColor="#FFE8E8E8"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Detail tambahan"
+                android:textColor="#FFAAAAAA"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/tap_bell_4"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/bell_button_ripple">
+            <ImageView
+                android:id="@+id/bell_4"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Aktif/nonaktif alarm"
+                android:src="@drawable/ic_bell_off" />
+            <TextView
+                android:id="@+id/active_bar_4"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/green_dot"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/row_5"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginBottom="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="5dp"
+        android:background="@drawable/widget_row_ripple">
+
+        <FrameLayout
+            android:id="@+id/tap_time_5"
+            android:layout_width="86dp"
+            android:layout_height="50dp"
+            android:background="@drawable/time_chip_ripple">
+            <TextView
+                android:id="@+id/time_5"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="08:00"
+                android:textColor="#FFF7F7F7"
+                android:textSize="20sp"
+                android:fontFamily="sans" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="1dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
+            android:background="#FF686868" />
+
+        <LinearLayout
+            android:id="@+id/tap_note_5"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/note_area_ripple"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="5dp">
+            <TextView
+                android:id="@+id/note_5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Catatan"
+                android:textColor="#FFE8E8E8"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Detail tambahan"
+                android:textColor="#FFAAAAAA"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/tap_bell_5"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/bell_button_ripple">
+            <ImageView
+                android:id="@+id/bell_5"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Aktif/nonaktif alarm"
+                android:src="@drawable/ic_bell_off" />
+            <TextView
+                android:id="@+id/active_bar_5"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/green_dot"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/row_6"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginBottom="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="5dp"
+        android:background="@drawable/widget_row_ripple">
+
+        <FrameLayout
+            android:id="@+id/tap_time_6"
+            android:layout_width="86dp"
+            android:layout_height="50dp"
+            android:background="@drawable/time_chip_ripple">
+            <TextView
+                android:id="@+id/time_6"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="08:00"
+                android:textColor="#FFF7F7F7"
+                android:textSize="20sp"
+                android:fontFamily="sans" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="1dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
+            android:background="#FF686868" />
+
+        <LinearLayout
+            android:id="@+id/tap_note_6"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/note_area_ripple"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="5dp">
+            <TextView
+                android:id="@+id/note_6"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Catatan"
+                android:textColor="#FFE8E8E8"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_6"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Detail tambahan"
+                android:textColor="#FFAAAAAA"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/tap_bell_6"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/bell_button_ripple">
+            <ImageView
+                android:id="@+id/bell_6"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Aktif/nonaktif alarm"
+                android:src="@drawable/ic_bell_off" />
+            <TextView
+                android:id="@+id/active_bar_6"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/green_dot"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/row_7"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginBottom="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="5dp"
+        android:background="@drawable/widget_row_ripple">
+
+        <FrameLayout
+            android:id="@+id/tap_time_7"
+            android:layout_width="86dp"
+            android:layout_height="50dp"
+            android:background="@drawable/time_chip_ripple">
+            <TextView
+                android:id="@+id/time_7"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="08:00"
+                android:textColor="#FFF7F7F7"
+                android:textSize="20sp"
+                android:fontFamily="sans" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="1dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
+            android:background="#FF686868" />
+
+        <LinearLayout
+            android:id="@+id/tap_note_7"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/note_area_ripple"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="5dp">
+            <TextView
+                android:id="@+id/note_7"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Catatan"
+                android:textColor="#FFE8E8E8"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_7"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Detail tambahan"
+                android:textColor="#FFAAAAAA"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/tap_bell_7"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/bell_button_ripple">
+            <ImageView
+                android:id="@+id/bell_7"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Aktif/nonaktif alarm"
+                android:src="@drawable/ic_bell_off" />
+            <TextView
+                android:id="@+id/active_bar_7"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/green_dot"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/row_8"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginBottom="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="5dp"
+        android:background="@drawable/widget_row_ripple">
+
+        <FrameLayout
+            android:id="@+id/tap_time_8"
+            android:layout_width="86dp"
+            android:layout_height="50dp"
+            android:background="@drawable/time_chip_ripple">
+            <TextView
+                android:id="@+id/time_8"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="08:00"
+                android:textColor="#FFF7F7F7"
+                android:textSize="20sp"
+                android:fontFamily="sans" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="1dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
+            android:background="#FF686868" />
+
+        <LinearLayout
+            android:id="@+id/tap_note_8"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/note_area_ripple"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="5dp">
+            <TextView
+                android:id="@+id/note_8"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Catatan"
+                android:textColor="#FFE8E8E8"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_8"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Detail tambahan"
+                android:textColor="#FFAAAAAA"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/tap_bell_8"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/bell_button_ripple">
+            <ImageView
+                android:id="@+id/bell_8"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Aktif/nonaktif alarm"
+                android:src="@drawable/ic_bell_off" />
+            <TextView
+                android:id="@+id/active_bar_8"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/green_dot"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/row_9"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginBottom="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="5dp"
+        android:background="@drawable/widget_row_ripple">
+
+        <FrameLayout
+            android:id="@+id/tap_time_9"
+            android:layout_width="86dp"
+            android:layout_height="50dp"
+            android:background="@drawable/time_chip_ripple">
+            <TextView
+                android:id="@+id/time_9"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="08:00"
+                android:textColor="#FFF7F7F7"
+                android:textSize="20sp"
+                android:fontFamily="sans" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="1dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
+            android:background="#FF686868" />
+
+        <LinearLayout
+            android:id="@+id/tap_note_9"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/note_area_ripple"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="5dp">
+            <TextView
+                android:id="@+id/note_9"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Catatan"
+                android:textColor="#FFE8E8E8"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_9"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Detail tambahan"
+                android:textColor="#FFAAAAAA"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/tap_bell_9"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/bell_button_ripple">
+            <ImageView
+                android:id="@+id/bell_9"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Aktif/nonaktif alarm"
+                android:src="@drawable/ic_bell_off" />
+            <TextView
+                android:id="@+id/active_bar_9"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/green_dot"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/row_10"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginBottom="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="5dp"
+        android:background="@drawable/widget_row_ripple">
+
+        <FrameLayout
+            android:id="@+id/tap_time_10"
+            android:layout_width="86dp"
+            android:layout_height="50dp"
+            android:background="@drawable/time_chip_ripple">
+            <TextView
+                android:id="@+id/time_10"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="08:00"
+                android:textColor="#FFF7F7F7"
+                android:textSize="20sp"
+                android:fontFamily="sans" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="1dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
+            android:background="#FF686868" />
+
+        <LinearLayout
+            android:id="@+id/tap_note_10"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/note_area_ripple"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="5dp">
+            <TextView
+                android:id="@+id/note_10"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Catatan"
+                android:textColor="#FFE8E8E8"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/detail_10"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Detail tambahan"
+                android:textColor="#FFAAAAAA"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/tap_bell_10"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="3dp"
+            android:background="@drawable/bell_button_ripple">
+            <ImageView
+                android:id="@+id/bell_10"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Aktif/nonaktif alarm"
+                android:src="@drawable/ic_bell_off" />
+            <TextView
+                android:id="@+id/active_bar_10"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/green_dot"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+    <FrameLayout
+        android:id="@+id/add_button"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@drawable/add_button_ripple">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="#FFEAEAEA"
+            android:textSize="34sp"
+            android:fontFamily="sans-serif-light" />
+    </FrameLayout>
 </LinearLayout>
