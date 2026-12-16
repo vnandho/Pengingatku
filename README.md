@@ -1,8 +1,9 @@
-# Eling 2.0.2
+# Eling 2.0.3
 
 Native Android reminder and home-screen widget, offline. Application ID and local storage format are retained from v1; existing reminders default to daily repetition.
 
 ## V2
+- Dashboard clocks open the same numeric time panel as widget clocks. Saving time, new notes, or edited notes from a widget returns to the launcher; dashboard edits return to the dashboard. Missing exact-alarm permission is reported without opening Settings over the launcher on widget saves.
 - Tap a widget clock to open a dedicated 24-hour numeric time panel; save changes only to the time, preserving the note, repeat schedule and enabled state.
 - Dark green dashboard with upcoming alarm, counts, search, active/inactive filters, add shortcut, swipe and undo.
 - Repeat schedules: every day, weekdays, weekends.

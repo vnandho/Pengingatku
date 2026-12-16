@@ -198,7 +198,7 @@ class MainActivity : Activity() {
             minimumHeight = dp(84)
         }
         val time = label(item.timeLabel(), 22f, if (item.enabled) mint else muted, true)
-        time.setOnClickListener { openEditor(item.id) }
+        time.setOnClickListener { openEditor(item.id, AlarmEditActivity.MODE_TIME) }
         row.addView(time, LinearLayout.LayoutParams(dp(76), -2))
         val notes = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         notes.addView(label(item.note, 16f, Color.WHITE, true).apply { maxLines = 2 })
@@ -312,10 +312,10 @@ class MainActivity : Activity() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
     }
 
-    private fun openEditor(id: Long?) {
+    private fun openEditor(id: Long?, mode: String = if (id == null) AlarmEditActivity.MODE_NEW else AlarmEditActivity.MODE_EDIT) {
         startActivity(Intent(this, AlarmEditActivity::class.java).apply {
             if (id != null) putExtra(AlarmEditActivity.EXTRA_ITEM_ID, id)
-            putExtra(AlarmEditActivity.EXTRA_MODE, if (id == null) AlarmEditActivity.MODE_NEW else AlarmEditActivity.MODE_EDIT)
+            putExtra(AlarmEditActivity.EXTRA_MODE, mode)
         })
     }
 

@@ -33,11 +33,13 @@ class AlarmEditActivity : Activity() {
     companion object {
         const val EXTRA_ITEM_ID = "item_id"
         const val EXTRA_MODE = "edit_mode"
+        const val EXTRA_FROM_WIDGET = "from_widget"
         const val MODE_NEW = "new"
         const val MODE_EDIT = "edit"
         const val MODE_TIME = "time"
     }
 
+    private val fromWidget: Boolean get() = intent.getBooleanExtra(EXTRA_FROM_WIDGET, false)
     private var itemId: Long = 0L
     private var hour: Int = 8
     private var minute: Int = 0
@@ -189,6 +191,7 @@ class AlarmEditActivity : Activity() {
                 AlarmScheduler.schedule(this, updated)
                 TaskBellWidgetProvider.updateAll(this)
                 Toast.makeText(this, "Jam disimpan", Toast.LENGTH_SHORT).show()
+                if (fromWidget) returnToHome()
                 dialog.dismiss()
             }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { save() }
@@ -344,12 +347,35 @@ class AlarmEditActivity : Activity() {
 
         val needsExactPermission = item.enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             !(getSystemService(ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
+        if (fromWidget) {
+            if (needsExactPermission) {
+                Toast.makeText(this, "Izinkan alarm tepat waktu di pengaturan Eling", Toast.LENGTH_LONG).show()
+            }
+            returnToHome()
+            return
+        }
         if (needsExactPermission) {
             try {
                 startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
             } catch (_: Exception) {
                 Toast.makeText(this, "Aktifkan Alarm & pengingat melalui Info aplikasi", Toast.LENGTH_LONG).show()
             }
+        }
+        finish()
+    }
+
+    private fun returnToHome() {
+        // Hide the active system IME before returning to the launcher.
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+        val focused = quickHour?.takeIf { it.hasFocus() } ?: quickMinute?.takeIf { it.hasFocus() } ?: currentFocus
+        focused?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
+        try {
+            startActivity(Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
+        } catch (_: android.content.ActivityNotFoundException) {
+            // Finishing still returns to the previous screen on unusual launchers.
         }
         finish()
     }

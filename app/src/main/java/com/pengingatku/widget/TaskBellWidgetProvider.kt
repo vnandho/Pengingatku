@@ -38,6 +38,8 @@ class TaskBellWidgetProvider : AppWidgetProvider() {
                 data = Uri.parse("taskbell://edit/${id ?: "new"}/$mode")
                 if (id != null) putExtra(AlarmEditActivity.EXTRA_ITEM_ID, id)
                 putExtra(AlarmEditActivity.EXTRA_MODE, mode)
+                putExtra(AlarmEditActivity.EXTRA_FROM_WIDGET, true)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             val requestCode = ((id ?: 0L).toInt() * 31) + mode.hashCode()
             return PendingIntent.getActivity(
